@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Toán Học Lớp 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            font-size: 1.3em;
+        }
+
+        .score {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .lives {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .hearts {
+            font-size: 1.5em;
+        }
+
+        .question-box {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            font-size: 3em;
+            font-weight: bold;
+            color: #333;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 25px;
+            font-size: 2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        .option-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .game-over {
+            display: none;
+        }
+
+        .game-over.show {
+            display: block;
+        }
+
+        .game-over h2 {
+            color: #dc3545;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 2em;
+            color: #667eea;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            padding: 20px 40px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .feedback {
+            font-size: 1.5em;
+            font-weight: bold;
+            height: 40px;
+            margin-top: 10px;
+        }
+
+        .feedback.correct {
+            color: #28a745;
+        }
+
+        .feedback.wrong {
+            color: #dc3545;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .timer {
+            font-size: 2em;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .timer.warning {
+            color: #dc3545;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .rank {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .rank-badge {
+            font-size: 2em;
+            margin-right: 10px;
+        }
+
+        .game-over.win h2 {
+            color: #28a745;
+        }
+
+        .final-stats {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            margin: 10px 0;
+            font-size: 1.2em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Game Toán Học Lớp 1</h1>
+
+        <div class="game-play">
+            <div class="rank" id="rank">
+                <span class="rank-badge">🌟</span>
+                <span id="rankText">Hạng: Mới bắt đầu</span>
+            </div>
+
+            <div class="progress-info">
+                <div>Câu <span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></div>
+                <div class="score">Điểm: <span id="score">0</span></div>
+                <div class="lives"><span class="hearts" id="hearts">❤️❤️❤️</span></div>
+            </div>
+
+            <div class="timer" id="timer">⏱️ 15s</div>
+
+            <div class="question-box" id="question">
+                2 + 3 = ?
+            </div>
+
+            <div class="options" id="options">
+                <button class="option-btn" onclick="checkAnswer(4)">4</button>
+                <button class="option-btn" onclick="checkAnswer(5)">5</button>
+                <button class="option-btn" onclick="checkAnswer(6)">6</button>
+                <button class="option-btn" onclick="checkAnswer(7)">7</button>
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="game-over" id="gameOver">
+            <h2 id="gameOverTitle">Trò chơi kết thúc!</h2>
+            <div class="rank" id="finalRank">
+                <span class="rank-badge" id="finalRankBadge">🌟</span>
+                <span id="finalRankText">Hạng: Mới bắt đầu</span>
+            </div>
+            <div class="final-stats">
+                <div class="stat-item">Điểm số: <strong><span id="finalScore">0</span></strong></div>
+                <div class="stat-item">Số câu đúng: <strong><span id="correctAnswers">0</span></strong></div>
+                <div class="stat-item">Tổng câu hỏi: <strong><span id="totalAnswered">0</span></strong></div>
+                <div class="stat-item">Độ chính xác: <strong><span id="accuracy">0</span>%</strong></div>
+            </div>
+            <button class="restart-btn" onclick="restartGame()">Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let lives = 3;
+        let currentAnswer = 0;
+        let isAnswering = false;
+        let currentQuestionNum = 1;
+        let totalQuestions = 10;
+        let timeLeft = 15;
+        let timerInterval = null;
+        let correctCount = 0;
+        let totalAnswered = 0;
+
+        // Tạo âm thanh bằng Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playCorrectSound() {
+            // Âm thanh vui vẻ khi trả lời đúng (tiếng chuông thành công)
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 523.25; // Note C5
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+
+            // Thêm note thứ 2 để tạo âm thanh vui hơn
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+
+                osc2.frequency.value = 659.25; // Note E5
+                osc2.type = 'sine';
+
+                gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                osc2.start(audioContext.currentTime);
+                osc2.stop(audioContext.currentTime + 0.5);
+            }, 100);
+
+            // Note thứ 3 để kết thúc giai điệu
+            setTimeout(() => {
+                const osc3 = audioContext.createOscillator();
+                const gain3 = audioContext.createGain();
+
+                osc3.connect(gain3);
+                gain3.connect(audioContext.destination);
+
+                osc3.frequency.value = 783.99; // Note G5
+                osc3.type = 'sine';
+
+                gain3.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gain3.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+
+                osc3.start(audioContext.currentTime);
+                osc3.stop(audioContext.currentTime + 0.6);
+            }, 200);
+        }
+
+        function playWrongSound() {
+            // Âm thanh động viên nhẹ nhàng khi trả lời sai
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 392.00; // Note G4 (âm nhẹ nhàng)
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+
+            // Thêm note động viên
+            setTimeout(() => {
+                const osc2 = audioContext.createOscillator();
+                const gain2 = audioContext.createGain();
+
+                osc2.connect(gain2);
+                gain2.connect(audioContext.destination);
+
+                osc2.frequency.value = 349.23; // Note F4
+                osc2.type = 'sine';
+
+                gain2.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                osc2.start(audioContext.currentTime);
+                osc2.stop(audioContext.currentTime + 0.5);
+            }, 150);
+        }
+
+        function getRankInfo(score) {
+            if (score >= 100) return { badge: '👑', text: 'Vua Toán Học', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)' };
+            if (score >= 80) return { badge: '🏆', text: 'Cao Thủ', color: 'linear-gradient(135deg, #ffd700 0%, #ffed4e 100%)' };
+            if (score >= 60) return { badge: '⭐', text: 'Giỏi', color: 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)' };
+            if (score >= 40) return { badge: '🌟', text: 'Khá', color: 'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)' };
+            if (score >= 20) return { badge: '💫', text: 'Trung Bình', color: 'linear-gradient(135deg, #96fbc4 0%, #f9f586 100%)' };
+            return { badge: '🌟', text: 'Mới bắt đầu', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' };
+        }
+
+        function updateRank() {
+            const rankInfo = getRankInfo(score);
+            const rankElement = document.getElementById('rank');
+            const rankBadge = rankElement.querySelector('.rank-badge');
+            const rankText = document.getElementById('rankText');
+
+            rankBadge.textContent = rankInfo.badge;
+            rankText.textContent = `Hạng: ${rankInfo.text}`;
+            rankElement.style.background = rankInfo.color;
+        }
+
+        function startTimer() {
+            timeLeft = 15;
+            updateTimerDisplay();
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 5) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer').textContent = `⏱️ ${timeLeft}s`;
+        }
+
+        function timeOut() {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const feedback = document.getElementById('feedback');
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            allButtons.forEach(b => b.style.pointerEvents = 'none');
+
+            lives--;
+            feedback.textContent = 'Hết giờ! ⏰';
+            feedback.className = 'feedback wrong';
+            updateHearts();
+            playWrongSound();
+            totalAnswered++;
+
+            // Highlight đáp án đúng
+            allButtons.forEach(b => {
+                if (parseInt(b.textContent) === currentAnswer) {
+                    b.classList.add('correct');
+                }
+            });
+
+            if (lives <= 0 || currentQuestionNum >= totalQuestions) {
+                setTimeout(endGame, 1500);
+            } else {
+                setTimeout(() => {
+                    feedback.textContent = '';
+                    document.getElementById('timer').classList.remove('warning');
+                    allButtons.forEach(b => {
+                        b.classList.remove('correct', 'wrong');
+                        b.style.pointerEvents = 'auto';
+                    });
+                    isAnswering = false;
+                    currentQuestionNum++;
+                    document.getElementById('currentQuestion').textContent = currentQuestionNum;
+                    generateQuestion();
+                }, 1500);
+            }
+        }
+
+        function generateQuestion() {
+            const operation = Math.random() > 0.5 ? '+' : '-';
+            let num1, num2;
+
+            if (operation === '+') {
+                // Phép cộng: 0-10 + 0-10, kết quả <= 20
+                num1 = Math.floor(Math.random() * 11);
+                num2 = Math.floor(Math.random() * Math.min(11, 21 - num1));
+            } else {
+                // Phép trừ: đảm bảo kết quả >= 0
+                num1 = Math.floor(Math.random() * 21);
+                num2 = Math.floor(Math.random() * (num1 + 1));
+            }
+
+            currentAnswer = operation === '+' ? num1 + num2 : num1 - num2;
+
+            document.getElementById('question').textContent = `${num1} ${operation} ${num2} = ?`;
+
+            generateOptions();
+            startTimer();
+        }
+
+        function generateOptions() {
+            const options = [currentAnswer];
+
+            // Tạo 3 đáp án sai
+            while (options.length < 4) {
+                let wrongAnswer;
+                if (Math.random() > 0.5) {
+                    wrongAnswer = currentAnswer + Math.floor(Math.random() * 5) + 1;
+                } else {
+                    wrongAnswer = currentAnswer - Math.floor(Math.random() * 5) - 1;
+                }
+
+                // Đảm bảo đáp án >= 0 và không trùng
+                if (wrongAnswer >= 0 && !options.includes(wrongAnswer)) {
+                    options.push(wrongAnswer);
+                }
+            }
+
+            // Xáo trộn các đáp án
+            options.sort(() => Math.random() - 0.5);
+
+            // Hiển thị các nút đáp án
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            options.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(answer, btn) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            // Dừng timer
+            if (timerInterval) clearInterval(timerInterval);
+
+            const feedback = document.getElementById('feedback');
+            const allButtons = document.querySelectorAll('.option-btn');
+
+            // Vô hiệu hóa tất cả nút
+            allButtons.forEach(b => b.style.pointerEvents = 'none');
+
+            totalAnswered++;
+
+            if (answer === currentAnswer) {
+                correctCount++;
+                // Bonus điểm dựa trên thời gian còn lại
+                const timeBonus = Math.max(0, timeLeft);
+                score += 10 + timeBonus;
+                btn.classList.add('correct');
+                feedback.textContent = timeBonus > 0 ? `Giỏi lắm! +${10 + timeBonus} điểm 🎉` : 'Giỏi lắm! 🎉';
+                feedback.className = 'feedback correct';
+                document.getElementById('score').textContent = score;
+                updateRank();
+                playCorrectSound();
+            } else {
+                lives--;
+                btn.classList.add('wrong');
+                feedback.textContent = 'Sai rồi! 😢';
+                feedback.className = 'feedback wrong';
+                updateHearts();
+                playWrongSound();
+
+                // Highlight đáp án đúng
+                allButtons.forEach(b => {
+                    if (parseInt(b.textContent) === currentAnswer) {
+                        setTimeout(() => b.classList.add('correct'), 300);
+                    }
+                });
+            }
+
+            // Kiểm tra điều kiện kết thúc
+            if (lives <= 0 || currentQuestionNum >= totalQuestions) {
+                setTimeout(endGame, 1500);
+            } else {
+                setTimeout(() => {
+                    feedback.textContent = '';
+                    document.getElementById('timer').classList.remove('warning');
+                    allButtons.forEach(b => {
+                        b.classList.remove('correct', 'wrong');
+                        b.style.pointerEvents = 'auto';
+                    });
+                    isAnswering = false;
+                    currentQuestionNum++;
+                    document.getElementById('currentQuestion').textContent = currentQuestionNum;
+                    generateQuestion();
+                }, 1500);
+            }
+        }
+
+        function updateHearts() {
+            const hearts = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+            document.getElementById('hearts').textContent = hearts;
+        }
+
+        function endGame() {
+            if (timerInterval) clearInterval(timerInterval);
+
+            const gameOver = document.getElementById('gameOver');
+            const gameOverTitle = document.getElementById('gameOverTitle');
+            const rankInfo = getRankInfo(score);
+            const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+            // Kiểm tra thắng hay thua
+            const isWin = currentQuestionNum >= totalQuestions && lives > 0;
+
+            if (isWin) {
+                gameOverTitle.textContent = 'Chúc mừng! Hoàn thành! 🎉';
+                gameOver.classList.add('win');
+            } else {
+                gameOverTitle.textContent = 'Hết mạng rồi! 😢';
+                gameOver.classList.remove('win');
+            }
+
+            // Cập nhật thống kê cuối game
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('correctAnswers').textContent = correctCount;
+            document.getElementById('totalAnswered').textContent = totalAnswered;
+            document.getElementById('accuracy').textContent = accuracy;
+
+            // Cập nhật rank cuối cùng
+            document.getElementById('finalRankBadge').textContent = rankInfo.badge;
+            document.getElementById('finalRankText').textContent = `Hạng: ${rankInfo.text}`;
+            document.getElementById('finalRank').style.background = rankInfo.color;
+
+            document.querySelector('.game-play').style.display = 'none';
+            gameOver.classList.add('show');
+        }
+
+        function restartGame() {
+            score = 0;
+            lives = 3;
+            isAnswering = false;
+            currentQuestionNum = 1;
+            correctCount = 0;
+            totalAnswered = 0;
+            timeLeft = 15;
+
+            if (timerInterval) clearInterval(timerInterval);
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('currentQuestion').textContent = currentQuestionNum;
+            document.getElementById('timer').classList.remove('warning');
+            updateHearts();
+            updateRank();
+
+            document.querySelector('.game-play').style.display = 'block';
+            document.getElementById('gameOver').classList.remove('show', 'win');
+            document.getElementById('feedback').textContent = '';
+
+            generateQuestion();
+        }
+
+        // Bắt đầu game
+        generateQuestion();
+    </script>
+</body>
+</html>
